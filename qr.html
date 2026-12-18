@@ -36,12 +36,12 @@ h1{margin:0;font-weight:900;font-size:34pt;line-height:1.15}
   <div class="steps"><b>①</b> 휴대폰 카메라로 QR 찍기<br><b>②</b> ID와 한마디 입력<br><b>③</b> 레드카펫 입장!</div>
   <div class="url" id="u"></div>
 </div>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // 방 이름은 큰 화면과 같은 규칙(?room=, 기본 icu2026)
 const room = (new URLSearchParams(location.search).get('room') || 'icu2026').replace(/[^\w-]/g, '');
-const url = new URL('index.html?room=' + room, location.href).href;
+const url = (window.SITE_URL || new URL('.', location.href).href) + 'index.html?room=' + room;
 document.getElementById('t').textContent = (window.EVENT && EVENT.title) || '송년회';
 document.getElementById('u').textContent = url;
 new QRCode(document.getElementById('qr'), { text: url, width: 800, height: 800, correctLevel: QRCode.CorrectLevel.H });

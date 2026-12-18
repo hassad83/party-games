@@ -3,6 +3,8 @@ const QS = new URLSearchParams(location.search);
 const ROOM = (QS.get('room') || 'icu2026').replace(/[^\w-]/g, '');      // 방 이름(영문·숫자만)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+// 참가자·큰 화면 주소의 기준. config 의 SITE_URL 이 있으면 그걸 쓴다(로컬로 열어도 QR 이 실제 사이트로 가도록)
+const SITE = window.SITE_URL || new URL('.', location.href).href;
 
 // ---- 데모 백엔드: localStorage 하나를 DB처럼 쓰고 탭끼리 BroadcastChannel/storage 이벤트로 알린다 ----
 function makeLocal() {
