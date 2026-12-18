@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송년회 큰 화면</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:hidden;font-size:1.4vw}
+.view{position:fixed;inset:0}
+/* ---- 레드카펫 ---- */
+#lobby{display:grid;grid-template-columns:22% 1fr 18%;background:
+  radial-gradient(30% 70% at 35% 0%,rgba(255,240,220,.16),transparent 70%),
+  radial-gradient(30% 70% at 65% 0%,rgba(255,240,220,.16),transparent 70%),
+  radial-gradient(60% 50% at 50% 100%,#4a0e22,var(--bg) 80%)}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vw;padding:2vw;text-align:center}
+.qrbox{background:#fff;padding:1vw;border-radius:1vw;width:15vw;aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:#000;font-size:.9vw;word-break:break-all}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
+.side h3{font-size:2vw;color:var(--gold)}
+.side p{margin:0;color:var(--dim);font-size:1.1vw}
+.center{position:relative;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.eyebrow{font-family:Cinzel,serif;letter-spacing:.4em;color:var(--dim);font-size:1vw;margin-top:3vw}
+.center h1{font-size:4vw;margin-top:.6vw}
+.center .sub{color:var(--dim);font-size:1.3vw}
+.carpet{position:absolute;bottom:0;left:50%;width:70%;height:52%;transform:translateX(-50%);background:linear-gradient(var(--pink),var(--red) 60%,#8e0c30);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.post{position:absolute;bottom:0;width:1vw;border-radius:.5vw .5vw 0 0;background:linear-gradient(90deg,#b98a2c,#f6d98a,#b98a2c)}
+#arrive{position:absolute;top:36%;left:50%;transform:translateX(-50%);text-align:center;z-index:3;width:90%}
+.now{font-family:Cinzel,serif;letter-spacing:.4em;font-size:1vw;color:var(--gold);margin-bottom:.8vw}
+.plate{display:inline-block;background:linear-gradient(#fff3d1,#f2c14e);color:#2b0c19;font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:5vw;line-height:1.1;padding:.6vw 3vw;border-radius:.6vw;box-shadow:0 .6vw 2vw rgba(0,0,0,.5)}
+.plate small{font-size:2.2vw}
+.say{margin:1.4vw auto 0;font-size:2vw;max-width:80%;background:rgba(28,7,16,.75);padding:.6vw 1.6vw;border-radius:1vw;display:inline-block}
+.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ticker{position:absolute;bottom:1.2vw;left:0;right:0;text-align:center;font-size:1.1vw;color:var(--ink);z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2vw}
+.ticker b{font-family:Cinzel,serif;color:var(--gold);letter-spacing:.2em;margin-right:1vw;font-weight:600}
+.cnt{font-family:"Black Han Sans";font-size:9vw;color:var(--gold);line-height:1}
+/* ---- 게임 ---- */
+#gameV{display:flex;flex-direction:column;padding:2.5vw 4vw;background:radial-gradient(80% 60% at 50% 0%,#4a0e22,var(--bg))}
+.ghead{display:flex;align-items:baseline;gap:2vw}
+.ghead h1{font-size:5vw}
+.ghead .info{color:var(--dim);font-size:1.6vw;flex:1}
+.ghead .qrmini{width:7vw;background:#fff;padding:.4vw;border-radius:.5vw}
+.ghead .qrmini img,.ghead .qrmini canvas{width:100%!important;height:auto!important}
+.tbar{height:1vw;background:var(--bg3);border-radius:.5vw;overflow:hidden;margin:1.4vw 0}
+.tbar i{display:block;height:100%;background:var(--red);transform-origin:left}
+.gbody{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center}
+.msg{text-align:center;font-size:2.4vw;color:var(--dim)}
+.huge{font-family:"Black Han Sans";font-size:18vw;color:var(--gold);text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.huge.gone{color:var(--bg3)}
+.rows{display:flex;flex-direction:column;gap:.7vw}
+.row{display:grid;grid-template-columns:4vw 18vw 1fr 8vw;align-items:center;gap:1vw;font-size:1.8vw}
+.row .rk{font-family:"Black Han Sans";color:var(--dim);text-align:center}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.row .track{height:2.6vw;background:var(--bg2);border-radius:1.3vw;overflow:hidden}
+.row .fill{height:100%;background:var(--red);border-radius:1.3vw;transition:width .25s}
+.row:first-child .fill{background:var(--gold)}
+.row .sc{font-family:"Black Han Sans";text-align:right;font-size:2.4vw}
+/* ---- 결과 ---- */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:2vw;max-width:70vw;margin:0 auto 2vw;width:100%}
+.pod{text-align:center}
+.pod .nm{font-size:2.4vw;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{color:var(--dim);font-size:1.6vw;margin-bottom:.6vw}
+.pod .blk{font-family:"Black Han Sans";font-size:5vw;color:var(--bg);border-radius:1vw 1vw 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:1vw}
+.p1 .blk{background:var(--gold);height:20vw}
+.p2 .blk{background:#d9d2cf;height:14vw}
+.p3 .blk{background:#c98a5a;height:10vw}
+.rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4vw 4vw;max-width:70vw;margin:0 auto;width:100%;font-size:1.6vw}
+.rest div{display:flex;gap:1vw;border-bottom:1px solid var(--bg3);padding:.3vw 0}
+.rest b{color:var(--dim);width:3vw}
+.rest span:last-child{margin-left:auto;color:var(--dim)}
+.wel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;text-align:center;padding:3vh 3vw;background:
+  radial-gradient(40% 60% at 50% 45%,rgba(255,240,220,.10),transparent 70%),
+  radial-gradient(70% 60% at 50% 100%,#4a0e22,var(--bg) 80%)}
+.wel .eyebrow{margin:0}
+.wel h1{font-size:min(5.2vw,9vh)}
+.wel .mid{display:flex;align-items:center;gap:4vw;margin-top:1vh}
+.wel .qrbig{background:#fff;padding:1.6vh;border-radius:2vh;width:min(52vh,40vw);aspect-ratio:1;box-shadow:0 0 0 .6vh var(--gold),0 2vh 6vh rgba(0,0,0,.6)}
+.wel .qrbig img,.wel .qrbig canvas{width:100%!important;height:auto!important;display:block}
+.wel .steps{text-align:left;display:flex;flex-direction:column;gap:2.4vh}
+.wel .steps div{display:flex;align-items:center;gap:1.4vw;font-size:min(2.4vw,4.4vh);font-weight:700}
+.wel .steps b{flex:none;width:min(4.4vw,8vh);height:min(4.4vw,8vh);border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans";font-weight:400}
+.wel .wc{margin-top:1vh;font-size:min(2vw,3.6vh);color:var(--dim)}
+.wel .wc span{font-family:"Black Han Sans";font-size:1.8em;color:var(--gold);margin:0 .3em}
+.chips{display:flex;flex-wrap:wrap;max-height:6vh;overflow:hidden;justify-content:center;gap:.8vw;max-width:90vw;min-height:5vh}
+.chips span{background:var(--bg3);border:1px solid #5a1d33;border-radius:99px;padding:.5vh 1.2vw;font-size:min(1.5vw,2.8vh);font-weight:700;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.chips span:first-child{background:var(--gold);color:var(--bg)}
+#mode{position:fixed;right:1vw;bottom:.6vw;font-size:.8vw;color:var(--dim);opacity:.6}
+</style>
+</head>
+<body>
+
+<section id="welcome" class="view wel hide">
+  <div class="eyebrow">WELCOME</div>
+  <h1 id="wtitle"></h1>
+  <div class="mid">
+    <div class="qrbig" id="qr0"></div>
+    <div class="steps">
+      <div><b>1</b>휴대폰 카메라로 QR 찍기</div>
+      <div><b>2</b>이름(소속)과 한마디 입력</div>
+      <div><b>3</b>레드카펫 입장!</div>
+    </div>
+  </div>
+  <div class="wc">지금까지<span id="wcnt">0</span>명 입장</div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section id="lobby" class="view">
+  <div class="side">
+    <h3>QR 찍고 입장</h3>
+    <div class="qrbox" id="qr1"></div>
+    <p>이름(소속)과 한마디를 입력해 주세요</p>
+  </div>
+  <div class="center">
+    <div class="eyebrow">THE RED CARPET</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="esub"></div>
+    <div class="carpet"></div>
+    <div class="post" style="left:20%;height:16%"></div><div class="post" style="left:27%;height:20%"></div>
+    <div class="post" style="right:20%;height:16%"></div><div class="post" style="right:27%;height:20%"></div>
+    <div id="arrive"></div>
+    <div class="ticker" id="ticker"></div>
+  </div>
+  <div class="side">
+    <p>지금까지</p>
+    <div class="cnt" id="cnt">0</div>
+    <p>명 입장</p>
+  </div>
+</section>
+
+<section id="gameV" class="view hide">
+  <div class="ghead"><h1 id="gtitle"></h1><div class="info" id="ginfo"></div><div class="qrmini" id="qr2"></div></div>
+  <div class="tbar"><i id="tbar"></i></div>
+  <div class="gbody" id="gbody"></div>
+</section>
+
+<div id="mode"></div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const joinURL = new URL('index.html?room=' + ROOM, location.href).href;
+$('mode').textContent = (B.mode === 'firebase' ? '실시간 서버' : '데모 모드') + ' · 방 ' + ROOM;
+const drawQR = (el, size) => { if (window.QRCode) new QRCode(el, { text: joinURL, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); else el.textContent = joinURL; };
+drawQR($('qr0'), 640); drawQR($('qr1'), 512); drawQR($('qr2'), 256);
+const EV = window.EVENT || {};
+$('title').textContent = $('wtitle').textContent = EV.title || '송년회'; $('esub').textContent = EV.sub || '';
+
+let S = { phase: 'lobby' }, players = {}, scores = {}, unsub = null, curRound = null;
+
+// ---- 레드카펫: 새로 들어온 사람을 한 명씩 소개 ----
+const shown = new Set(); let first = true; const queue = []; let busy = false;
+B.on('players', v => {
+  players = v || {};
+  const list = Object.entries(players).sort((a, b) => a[1].ts - b[1].ts);
+  for (const [id, p] of list) if (!shown.has(id)) { shown.add(id); if (!first) queue.push(p); }
+  if (first && list.length) { const last = list[list.length - 1][1]; showArrival(last, false); }   // 화면을 켰을 때는 마지막 사람만
+  first = false;
+  $('cnt').textContent = $('wcnt').textContent = list.length;
+  // 입장 화면: 최근 입장자 이름표(최신이 맨 앞)
+  const ch = $('chips'); ch.innerHTML = '';
+  list.slice(-14).reverse().forEach(([, p]) => { const s = document.createElement('span'); s.textContent = p.name; ch.append(s); });
+  const t = $('ticker'); t.innerHTML = '<b>JUST ARRIVED</b>'; t.append(list.slice(-8).reverse().map(([, p]) => p.name).join('  ·  '));
+  next();
+});
+function showArrival(p, anim = true) {
+  const a = $('arrive'); a.innerHTML = '';
+  const now = document.createElement('div'); now.className = 'now'; now.textContent = 'NOW ARRIVING';
+  const pl = document.createElement('div'); pl.className = 'plate' + (anim ? ' pop' : ''); pl.textContent = p.name;
+  const sm = document.createElement('small'); sm.textContent = ' 님'; pl.append(sm);
+  a.append(now, pl);
+  if (p.msg) { const s = document.createElement('div'); s.className = 'say'; s.textContent = '“' + p.msg + '”'; a.append(s); }
+}
+function next() {
+  if (busy || !queue.length) return;
+  busy = true; showArrival(queue.shift());
+  setTimeout(() => { busy = false; next(); }, queue.length > 3 ? 1600 : 3500);   // 밀리면 빨리 넘긴다
+}
+
+// ---- 상태 ----
+B.on('state', v => {
+  S = v || { phase: 'lobby' };
+  if (S.round !== curRound) { curRound = S.round; if (unsub) unsub(); scores = {}; if (S.round) unsub = B.on('scores/' + S.round, sc => { scores = sc || {}; }); }
+  const wel = S.phase === 'welcome', lobby = !wel && (S.phase === 'lobby' || !S.game);
+  $('welcome').classList.toggle('hide', !wel); $('lobby').classList.toggle('hide', !lobby); $('gameV').classList.toggle('hide', wel || lobby);
+});
+
+// ---- 게임 화면: 매 프레임 그리기 ----
+let lastHTML = '';
+function frame() {
+  requestAnimationFrame(frame);
+  if (S.phase === 'lobby' || S.phase === 'welcome' || !S.game) return;
+  const g = GAMES[S.game], np = Object.keys(players).length;
+  $('gtitle').textContent = g.name + (isT(S.game) ? ` · 목표 ${S.target}초` : '');
+  let html = '';
+  if (S.phase === 'ready') {
+    $('ginfo').textContent = np + '명 참가 중'; $('tbar').style.transform = 'scaleX(1)';
+    html = `<div class="msg" style="font-size:3vw;color:var(--ink)">${esc(g.hint)}</div><div class="msg" style="margin-top:2vw">사회자가 시작하면 3초 뒤 출발합니다</div>`;
+  } else if (S.phase === 'play') {
+    const t = now() - S.startAt, dur = S.dur * 1000;
+    $('tbar').style.transform = `scaleX(${t < 0 ? 1 : Math.max(0, 1 - t / dur)})`;
+    if (t < 0) { $('ginfo').textContent = np + '명 참가 중'; html = `<div class="huge">${Math.ceil(-t / 1000)}</div>`; }
+    else if (isT(S.game)) {
+      const n = ranking(scores, S.game).length;
+      $('ginfo').textContent = `터치 ${n} / ${np}명`;
+      html = t < g.reveal * 1000 ? `<div class="huge">${fmtSec(t)}</div>` : `<div class="huge gone">?.??</div>`;
+      if (t >= dur) html = `<div class="huge" style="font-size:8vw">끝!</div><div class="msg">결과 발표를 기다려 주세요</div>`;
+    } else {
+      const rk = ranking(scores, S.game).slice(0, 10), top = Math.max(1, rk[0]?.s || 1);
+      $('ginfo').textContent = t >= dur ? '끝! 결과 발표를 기다려 주세요' : np + '명 참가 중';
+      html = `<div class="rows">${rk.map((r, i) => `<div class="row"><div class="rk">${i + 1}</div><div class="nm">${esc(r.n)}</div><div class="track"><div class="fill" style="width:${(r.s / top * 100).toFixed(1)}%"></div></div><div class="sc">${esc(r.s)}</div></div>`).join('') || '<div class="msg">출발!</div>'}</div>`;
+    }
+  } else if (S.phase === 'result') {
+    $('tbar').style.transform = 'scaleX(0)';
+    const rk = ranking(scores, S.game);
+    $('ginfo').textContent = '최종 결과 · ' + rk.length + '명';
+    const val = r => isT(S.game) ? `${fmtSec(r.t)}초 (${r.t >= S.target * 1000 ? '+' : '−'}${fmtSec(r.e)})` : r.s + '점';
+    const pod = (r, c, n) => r ? `<div class="pod ${c}"><div class="nm">${esc(r.n)}</div><div class="sc">${esc(val(r))}</div><div class="blk">${n}</div></div>` : `<div class="pod ${c}"></div>`;
+    html = `<div class="podium">${pod(rk[1], 'p2', 2)}${pod(rk[0], 'p1', 1)}${pod(rk[2], 'p3', 3)}</div>
+      <div class="rest">${rk.slice(3, 13).map((r, i) => `<div><b>${i + 4}</b><span>${esc(r.n)}</span><span>${esc(val(r))}</span></div>`).join('')}</div>`;
+  }
+  if (html !== lastHTML) { $('gbody').innerHTML = html; lastHTML = html; }
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

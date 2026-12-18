@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>송년회 입장</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.view{position:fixed;inset:0;display:flex;flex-direction:column}
+/* 입장 */
+#join{background:radial-gradient(120% 60% at 50% 0%,#5a1027,var(--bg) 65%);padding:max(28px,env(safe-area-inset-top)) 20px 24px;overflow-y:auto;user-select:text;-webkit-user-select:text}
+#join form{max-width:420px;margin:auto;width:100%}
+#join h1{font-size:44px;text-align:center}
+#join h1 b{color:var(--gold);font-weight:400}
+#join p{text-align:center;color:var(--dim);margin:8px 0 18px}
+.carpet{height:10px;background:var(--red);border-radius:5px;width:60%;margin:0 auto 10px}
+#join button{width:100%;margin-top:22px;font-size:22px;min-height:58px;font-family:"Noto Sans KR",sans-serif;font-weight:900}
+/* 대기 */
+#wait{align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;background:radial-gradient(90% 60% at 50% 30%,#4a0e22,var(--bg))}
+#wait .plate{background:var(--gold);color:var(--bg);font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:40px;padding:10px 28px;border-radius:10px}
+#wait .plate small{font-size:20px}
+#wmsg{color:var(--dim);max-width:20em}
+#wstat{margin-top:18px;font-size:18px}
+#wgame{margin-top:6px;font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:34px;color:var(--gold)}
+#perm{margin-top:12px}
+/* 게임 */
+#game{background:var(--bg)}
+.top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 8px}
+.top h2{font-size:26px;flex:1}
+.score{font-family:"Black Han Sans";font-size:42px;color:var(--gold)}
+.bar{height:8px;background:var(--bg3);margin:0 14px;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transform-origin:left}
+.bar i.fast{background:var(--gold)}
+#area{position:relative;flex:1;margin:12px;border-radius:24px;background:var(--bg2);touch-action:none;overflow:hidden}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none;font-family:"Noto Sans KR",sans-serif;font-weight:900}
+#count{font-size:150px;color:var(--gold);background:rgba(28,7,16,.88);z-index:6}
+#banner{inset:auto 0 auto 0;top:40%;font-size:44px;color:var(--bg);background:var(--gold);padding:10px 0;z-index:7}
+#lock{background:rgba(90,90,90,.55);z-index:8;font-size:42px}
+#lock small{font:16px "Noto Sans KR"}
+#area.locked #lock{display:flex}
+#done{background:rgba(28,7,16,.92);z-index:9;font-size:36px;gap:8px}
+#done small{font:17px "Noto Sans KR";color:var(--dim)}
+.live{font-family:"Black Han Sans";font-size:120px;color:rgba(255,244,232,.12)}
+.ring{position:absolute;width:70px;height:70px;margin:-35px 0 0 -35px;border:4px solid var(--gold);border-radius:50%;pointer-events:none;animation:ring .35s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.trail{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--red);pointer-events:none;animation:fade .4s forwards}
+@keyframes fade{to{opacity:0;transform:scale(.2)}}
+#phone{width:90px;height:160px;border:6px solid var(--ink);border-radius:18px}
+#phone.jig{animation:jig .12s}
+@keyframes jig{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.warn{position:absolute;bottom:14px;left:14px;right:14px;text-align:center;font-size:14px;color:var(--gold)}
+.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vmin;width:min(92%,460px);aspect-ratio:1}
+.hole{position:relative;overflow:hidden;border-radius:0 0 50% 50%/0 0 40% 40%}
+.hole::after{content:"";position:absolute;left:4%;right:4%;bottom:2%;height:34%;background:#0d0207;border-radius:50%}
+.mole{position:absolute;left:12%;right:12%;bottom:8%;height:80%;transform:translateY(105%);transition:transform .09s ease-out;z-index:1}
+.mole svg{width:100%;height:100%;display:block}
+.hole.up .mole{transform:none}
+.lip{position:absolute;left:0;right:0;bottom:0;height:12%;background:var(--bg3);border-radius:50%;z-index:2}
+.watch{font-family:"Black Han Sans";font-size:min(30vw,150px);line-height:1;font-variant-numeric:tabular-nums}
+.watch.gone{color:var(--bg3)}
+.target{font-size:22px;color:var(--dim);margin-bottom:6px}
+.tapme{margin-top:22px;font-size:20px;color:var(--gold)}
+/* 결과 */
+#res{align-items:center;justify-content:center;text-align:center;gap:8px;padding:24px;background:radial-gradient(90% 60% at 50% 30%,#4a0e22,var(--bg))}
+#res .big{font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:96px;color:var(--gold);line-height:1}
+#res h2{font-size:28px}
+#res p{margin:0;color:var(--dim);font-size:18px}
+</style>
+</head>
+<body>
+
+<section id="join" class="view hide">
+  <form id="jform" autocomplete="off">
+    <h1>RED <b>CARPET</b></h1>
+    <div class="carpet"></div>
+    <p>이름을 입력하면 큰 화면에 입장이 뜹니다</p>
+    <label for="nm">이름(소속)</label>
+    <input id="nm" maxlength="20" required placeholder="예: 김하늘(MICU)">
+    <label for="mg">한마디</label>
+    <input id="mg" maxlength="40" placeholder="예: 올 한 해 고생 많으셨습니다!">
+    <button type="submit">입장하기</button>
+  </form>
+</section>
+
+<section id="wait" class="view hide">
+  <div class="plate"><span id="wname"></span><small> 님</small></div>
+  <div id="wmsg"></div>
+  <div id="wstat">입장 완료! 큰 화면을 봐 주세요</div>
+  <div id="wgame"></div>
+  <div id="whint" style="color:var(--dim);max-width:20em"></div>
+  <button id="perm" class="main hide">흔들기 센서 허용</button>
+</section>
+
+<section id="game" class="view hide">
+  <div class="top"><h2 id="gname"></h2><div class="score" id="score">0</div></div>
+  <div class="bar"><i id="tbar"></i></div>
+  <div id="area">
+    <div id="stage"></div>
+    <div class="ov" id="count"></div>
+    <div class="ov" id="banner">후반전 · 속도 UP!</div>
+    <div class="ov" id="lock">헛손질!<small>0.5초 정지</small></div>
+    <div class="ov" id="done">끝!<small id="dtext">결과는 큰 화면에서</small></div>
+  </div>
+</section>
+
+<section id="res" class="view hide">
+  <h2 id="rname"></h2>
+  <div class="big" id="rrank"></div>
+  <p id="rdetail"></p>
+</section>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="core.js"></script>
+<script>
+{
+// ---- 내 정보(이 폰에 저장 → 새로고침해도 같은 사람) ----
+const PKEY = 'pg_pid_' + ROOM;
+// 데모 모드에서는 탭마다 다른 참가자가 되도록 sessionStorage 사용
+const store = B.mode === 'demo' ? sessionStorage : localStorage;
+let pid = null; try { pid = store.getItem(PKEY); } catch (e) {}
+if (!pid) { pid = Math.random().toString(36).slice(2, 10); try { store.setItem(PKEY, pid); } catch (e) {} }
+let me = null, S = { phase: 'lobby' }, activeRound = null, finishedRound = null, unsubScores = null, myScores = null;
+
+const views = ['join', 'wait', 'game', 'res'];
+const view = v => views.forEach(x => $(x).classList.toggle('hide', x !== v));
+
+// 효과음(사용자 터치로 잠금 해제)
+let ac = null;
+const beep = (f, d = .05) => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = .06; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
+
+// 화면 꺼짐 방지
+let wl = null;
+const keepAwake = async () => { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+// 아이폰 흔들기 센서 권한(반드시 터치 안에서 요청)
+const askMotion = async () => { if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) { try { await DeviceMotionEvent.requestPermission(); } catch (e) {} } };
+
+$('jform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('nm').value.trim().slice(0, 20); if (!name) return;
+  beep(700, .02); keepAwake(); askMotion();
+  B.set('players/' + pid, { name, msg: $('mg').value.trim().slice(0, 40), ts: now() });
+});
+$('perm').addEventListener('click', async () => { await askMotion(); $('perm').classList.add('hide'); });
+
+B.on('players/' + pid, v => { me = v; render(); });
+B.on('state', v => { S = v || { phase: 'lobby' }; render(); });
+
+function render() {
+  if (!me) return view('join');
+  $('wname').textContent = me.name; $('wmsg').textContent = me.msg || '';
+  const g = GAMES[S.game];
+  if (S.phase === 'play' && S.round && S.round !== activeRound && now() < S.startAt + S.dur * 1000) return startRound(S);
+  if (S.phase === 'play' && S.round === activeRound) return;               // 진행 중이면 그대로
+  if (S.phase === 'result' && S.round) return showResult();
+  // 로비 또는 준비 단계
+  view('wait');
+  $('wstat').textContent = S.phase === 'ready' ? '곧 시작합니다' : '입장 완료! 큰 화면을 봐 주세요';
+  $('wgame').textContent = S.phase === 'ready' && g ? g.name + (isT(S.game) ? ` · 목표 ${S.target}초` : '') : '';
+  $('whint').textContent = S.phase === 'ready' && g ? g.hint : '';
+  $('perm').classList.toggle('hide', !(S.phase === 'ready' && S.game === 'shake' && typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission));
+}
+
+function showResult() {
+  if (unsubScores) unsubScores();
+  unsubScores = B.on('scores/' + S.round, sc => {
+    const rk = ranking(sc, S.game), i = rk.findIndex(x => x.pid === pid);
+    view('res'); $('rname').textContent = GAMES[S.game].name;
+    if (i < 0) { $('rrank').textContent = '-'; $('rdetail').textContent = '기록 없음'; return; }
+    $('rrank').textContent = (i + 1) + '위';
+    const r = rk[i];
+    $('rdetail').textContent = isT(S.game)
+      ? `${fmtSec(r.t)}초 (목표 ${S.target}초, ${r.t >= S.target * 1000 ? '+' : '−'}${fmtSec(r.e)}초) · ${rk.length}명 중`
+      : `${r.s}점 · ${rk.length}명 중`;
+  });
+}
+
+// ================= 게임 진행 =================
+let score = 0, running = false, raf = 0, lockUntil = 0, lastSend = 0, sentScore = -1, holes = [], nextSpawn = 0, fastShown = false, tapped = false, gotMotion = false, prevA = null, lastShake = 0;
+const ptr = new Map();
+const area = $('area'), stage = $('stage');
+const setScore = v => { score = v; $('score').textContent = v; const l = $('live'); if (l) l.textContent = v; };
+
+function startRound(st) {
+  activeRound = st.round; finishedRound = null;
+  const g = st.game;
+  view('game'); $('gname').textContent = GAMES[g].name + (isT(g) ? ` · ${st.target}초` : '');
+  $('score').classList.toggle('hide', isT(g));
+  setScore(0); sentScore = -1; lockUntil = 0; fastShown = false; tapped = false; ptr.clear(); prevA = null; gotMotion = false;
+  $('done').style.display = 'none'; $('banner').style.display = 'none'; area.classList.remove('locked');
+  $('tbar').classList.remove('fast'); $('tbar').style.transform = 'scaleX(1)';
+  if (g === 'mole') {
+    stage.innerHTML = `<div class="field">${Array.from({ length: 9 }, (_, i) => `<div class="hole" data-i="${i}"><div class="mole">${MOLE_SVG}</div><div class="lip"></div></div>`).join('')}</div>`;
+    holes = [...stage.querySelectorAll('.hole')].map(el => ({ el, up: false, until: 0 }));
+  } else if (g === 'shake') {
+    stage.innerHTML = `<div id="phone"></div><div class="warn" id="warn"></div>`;
+    setTimeout(() => { if (activeRound === st.round && !gotMotion) $('warn').textContent = '흔들기 센서가 응답하지 않아요. 아이폰은 설정에서 동작 접근을 허용해 주세요.'; }, 1500 + Math.max(0, st.startAt - now()));
+  } else if (isT(g)) {
+    stage.innerHTML = `<div class="target">목표 ${st.target}초</div><div class="watch${GAMES[g].reveal ? '' : ' gone'}" id="watch">${GAMES[g].reveal ? '0.00' : '?.??'}</div><div class="tapme" id="tapme">목표 초라고 생각되면 화면을 터치!</div>`;
+  } else {
+    stage.innerHTML = `<div class="live" id="live">0</div>`;
+  }
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+}
+
+function loop() {
+  const st = S; if (st.round !== activeRound) return;
+  const t = now() - st.startAt, dur = st.dur * 1000;
+  // 시작 전 카운트다운(서버 시각 기준이라 모든 폰이 같이 움직임)
+  if (t < 0) {
+    const n = Math.ceil(-t / 1000); const c = $('count');
+    if (c.textContent !== String(n)) { c.textContent = n; beep(440, .08); }
+    c.style.display = 'flex'; raf = requestAnimationFrame(loop); return;
+  }
+  if (!running && t < dur) { running = true; $('count').style.display = 'none'; beep(880, .15); }
+  $('tbar').style.transform = `scaleX(${Math.max(0, 1 - t / dur)})`;
+  if (st.game === 'mole') mole(t / 1000);
+  if (isT(st.game) && !tapped) { const w = $('watch'); if (t < GAMES[st.game].reveal * 1000) w.textContent = fmtSec(t); else { w.textContent = '?.??'; w.classList.add('gone'); } }
+  // 점수 전송(0.25초마다, 바뀌었을 때만)
+  if (!isT(st.game) && score !== sentScore && performance.now() - lastSend > 250) send();
+  if (t >= dur) return finish();
+  raf = requestAnimationFrame(loop);
+}
+const send = () => { lastSend = performance.now(); sentScore = score; B.set('scores/' + activeRound + '/' + pid, { n: me.name, s: score }); };
+
+function finish() {
+  running = false; finishedRound = activeRound;
+  holes.forEach(h => { h.up = false; h.el.classList.remove('up'); });
+  if (!isT(S.game)) send();
+  $('dtext').textContent = isT(S.game) ? (tapped ? '결과 발표를 기다려 주세요' : '터치하지 않았어요') : `${score}점 · 결과 발표를 기다려 주세요`;
+  $('done').style.display = 'flex'; beep(660, .25);
+}
+
+// 두더지: 전반 10초 보통, 후반 10초 초고속
+function mole(el) {
+  const t = performance.now(), fast = el >= 10;
+  if (fast && !fastShown) { fastShown = true; $('tbar').classList.add('fast'); const b = $('banner'); b.style.display = 'flex'; beep(1200, .2); setTimeout(() => b.style.display = 'none', 900); }
+  const gap = fast ? 300 : 850, life = fast ? 520 : 1000, max = fast ? 3 : 2;
+  for (const h of holes) if (h.up && t > h.until) { h.up = false; h.el.classList.remove('up'); }
+  if (t >= nextSpawn) {
+    const free = holes.filter(h => !h.up);
+    if (holes.length - free.length < max && free.length) { const h = free[Math.random() * free.length | 0]; h.up = true; h.until = t + life; h.el.classList.add('up'); }
+    nextSpawn = t + gap * (.7 + Math.random() * .6);
+  }
+}
+
+// ---- 입력 ----
+area.addEventListener('pointerdown', e => {
+  if (!running) return;
+  e.preventDefault();
+  const g = S.game, r = area.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (g === 'tap') {
+    setScore(score + 1);
+    const d = document.createElement('div'); d.className = 'ring'; d.style.left = x + 'px'; d.style.top = y + 'px'; area.appendChild(d); setTimeout(() => d.remove(), 400);
+  } else if (g === 'rub') {
+    ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tx: 0, ty: 0, last: 0 });
+  } else if (g === 'mole') {
+    const t = performance.now(); if (t < lockUntil) return;
+    const el = e.target.closest('.hole'), h = el && holes[+el.dataset.i];
+    if (h && h.up) { h.up = false; el.classList.remove('up'); setScore(score + 1); beep(900, .05); }
+    else { lockUntil = t + 500; area.classList.add('locked'); beep(140, .2); try { navigator.vibrate && navigator.vibrate(120); } catch (err) {} setTimeout(() => area.classList.remove('locked'), 500); }
+  } else if (isT(g) && !tapped) {
+    tapped = true; const tm = now() - S.startAt, e2 = Math.abs(tm - S.target * 1000);
+    B.set('scores/' + activeRound + '/' + pid, { n: me.name, t: Math.round(tm), e: Math.round(e2) });
+    $('watch').textContent = '터치!'; $('watch').classList.remove('gone'); $('tapme').textContent = '결과는 큰 화면에서'; beep(900, .1);
+  }
+});
+
+// 문지르기: 일정 거리 이상 움직였다가 방향을 꺾을 때마다 1회
+area.addEventListener('pointermove', e => {
+  if (!running || S.game !== 'rub' || !ptr.has(e.pointerId)) return;
+  const p = ptr.get(e.pointerId), mx = e.clientX - p.x, my = e.clientY - p.y;
+  const TH = Math.min(innerWidth, innerHeight) * .06;   // 화면 짧은 변의 6% 이상 움직여야 1회 (작은 떨림은 무시)
+  let flip = false;
+  for (const [m, d, tr] of [[mx, 'dx', 'tx'], [my, 'dy', 'ty']]) {
+    if (!m) continue; const s = Math.sign(m);
+    if (s === p[d]) p[tr] += Math.abs(m);
+    else { if (p[tr] > TH) flip = true; p[d] = s; p[tr] = Math.abs(m); }
+  }
+  const t = performance.now();
+  if (flip && t - p.last > 50) { p.last = t; setScore(score + 1); }   // 대각선으로 문지를 때 두 축이 동시에 꺾여 2회로 세지 않도록
+  p.x = e.clientX; p.y = e.clientY;
+  if (Math.random() < .3) { const r = area.getBoundingClientRect(), d = document.createElement('div'); d.className = 'trail'; d.style.left = e.clientX - r.left + 'px'; d.style.top = e.clientY - r.top + 'px'; area.appendChild(d); setTimeout(() => d.remove(), 400); }
+});
+const up = e => ptr.delete(e.pointerId);
+area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
+
+// 흔들기: 가속도 변화량이 기준을 넘을 때마다 1회
+addEventListener('devicemotion', e => {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  gotMotion = true;
+  if (!running || S.game !== 'shake') { prevA = null; return; }
+  if (prevA) {
+    const d = Math.hypot(a.x - prevA.x, a.y - prevA.y, a.z - prevA.z), t = performance.now();
+    if (d > 14 && t - lastShake > 90) { lastShake = t; setScore(score + 1); const p = $('phone'); if (p) { p.classList.remove('jig'); void p.offsetWidth; p.classList.add('jig'); } }
+  }
+  prevA = { x: a.x, y: a.y, z: a.z };
+});
+document.addEventListener('contextmenu', e => e.preventDefault());
+}
+</script>
+</body>
+</html>

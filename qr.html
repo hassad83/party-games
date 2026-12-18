@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>입장 QR 인쇄</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+/* 테이블·입구에 붙일 A4 세로 포스터. 주소는 이 페이지가 올라간 곳 기준으로 자동 생성 */
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#888;font-family:"Noto Sans KR",sans-serif}
+.sheet{width:210mm;height:297mm;margin:10mm auto;background:#1c0710;color:#fff4e8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9mm;text-align:center;padding:16mm;
+  background:radial-gradient(70% 45% at 50% 0%,#5a1027,#1c0710 70%)}
+.ey{font-family:Cinzel,serif;letter-spacing:.5em;color:#f2c14e;font-size:13pt}
+h1{margin:0;font-weight:900;font-size:34pt;line-height:1.15}
+.qr{background:#fff;padding:7mm;border-radius:6mm;width:120mm;height:120mm;box-shadow:0 0 0 2.5mm #f2c14e}
+.qr img,.qr canvas{width:100%!important;height:auto!important;display:block}
+.steps{font-size:17pt;font-weight:700;line-height:1.8}
+.steps b{color:#f2c14e}
+.url{font-size:10pt;color:#c9a9b4;word-break:break-all}
+.bar{width:60mm;height:3mm;background:#d3184a;border-radius:2mm}
+.no{text-align:center;margin:6mm;font-size:14px}
+.no button{font:inherit;padding:8px 18px;border-radius:8px;border:0;background:#d3184a;color:#fff;cursor:pointer}
+@media print{body{background:none}.sheet{margin:0}.no{display:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="no"><button onclick="print()">인쇄 / PDF 저장</button></div>
+<div class="sheet">
+  <div class="ey">WELCOME</div>
+  <h1 id="t"></h1>
+  <div class="bar"></div>
+  <div class="qr" id="qr"></div>
+  <div class="steps"><b>①</b> 휴대폰 카메라로 QR 찍기<br><b>②</b> 이름(소속)과 한마디 입력<br><b>③</b> 레드카펫 입장!</div>
+  <div class="url" id="u"></div>
+</div>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// 방 이름은 큰 화면과 같은 규칙(?room=, 기본 icu2026)
+const room = (new URLSearchParams(location.search).get('room') || 'icu2026').replace(/[^\w-]/g, '');
+const url = new URL('index.html?room=' + room, location.href).href;
+document.getElementById('t').textContent = (window.EVENT && EVENT.title) || '송년회';
+document.getElementById('u').textContent = url;
+new QRCode(document.getElementById('qr'), { text: url, width: 800, height: 800, correctLevel: QRCode.CorrectLevel.H });
+</script>
+</body>
+</html>
