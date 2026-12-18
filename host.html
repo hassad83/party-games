@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>사회자 조작</title>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 body{padding:max(14px,env(safe-area-inset-top)) 14px 40px;max-width:560px;margin:0 auto}
 header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -46,33 +46,39 @@ h2{font-size:20px;margin:22px 0 10px;color:var(--dim)}
   <span style="color:var(--dim)">목표</span>
   <input id="target" type="number" min="4" max="60" step="1" value="10" aria-label="목표 초"><span>초</span>
 </div>
+<div class="secs" id="rvs"><span style="color:var(--dim)">시계 공개</span><button data-r="0">블라인드</button><button data-r="1">1초</button><button data-r="2">2초</button><button data-r="3">3초</button></div>
 
 <button class="big main" id="start" disabled>시작 ▶</button>
 <button class="big" id="reveal" disabled>결과 발표</button>
 
-<h2>실시간 상위 5명</h2>
+<h2 id="top5h">실시간 상위 5명</h2>
 <div class="top5" id="top5"><div><span style="color:var(--dim)">아직 기록 없음</span></div></div>
 
 <h2>주소</h2>
 <div class="links" id="links"></div>
 
 <h2>관리</h2>
-<div class="danger"><button id="clrScores">점수 기록 지우기</button><button id="clrPlayers">참가자 전부 삭제</button></div>
+<div class="danger"><button id="clrScores">점수 기록 지우기</button><button id="clrWin">당첨자 기록 지우기</button><button id="clrPlayers">참가자 전부 삭제</button></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="core.js"></script>
+<script src="core.js?v=3"></script>
 <script>
 {
 $('mode').textContent = (B.mode === 'firebase' ? '실시간 서버' : '데모 모드') + ' · 방 ' + ROOM;
-let S = { phase: 'lobby' }, players = {}, scores = {}, unsub = null, curRound = null, pick = 'tap';
+let S = { phase: 'lobby' }, players = {}, scores = {}, winners = {}, unsub = null, curRound = null, pick = 'tap', rv = 3;
 
 // 목표 초 프리셋
 const PRE = [8, 10, 12, 15];
 $('secs').insertAdjacentHTML('beforeend', PRE.map(s => `<button data-s="${s}">${s}초</button>`).join(''));
-$('secs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('target').value = b.dataset.s; paint(); } });
+$('secs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('target').value = b.dataset.s; pushT(); paint(); } });
+$('target').addEventListener('change', () => { pushT(); paint(); });
 $('target').addEventListener('input', paint);
+// 시계 공개 시간(0 = 블라인드)
+$('rvs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { rv = +b.dataset.r; pushT(); paint(); } });
+// 준비 단계에서 목표 초·공개 시간을 바꾸면 큰 화면·폰 안내문에도 바로 반영
+function pushT() { if (S.phase === 'ready' && isT(S.game)) { const tg = Math.min(60, Math.max(4, Math.round(+$('target').value || 10))); B.update('state', { target: tg, dur: tg + 4, reveal: rv }); } }
 
 $('games').innerHTML = Object.keys(GAMES).map(k => `<button data-k="${k}">${GAMES[k].name}</button>`).join('');
 $('games').addEventListener('click', e => {
@@ -80,13 +86,13 @@ $('games').addEventListener('click', e => {
   pick = b.dataset.k;
   const tg = Math.min(60, Math.max(4, Math.round(+$('target').value || 10)));
   // 새 라운드: 게임 화면 + 폰에 설명이 뜨고, 시작을 기다린다
-  B.set('state', { phase: 'ready', game: pick, round: Date.now().toString(36), target: tg, dur: isT(pick) ? tg + 4 : GAMES[pick].dur, startAt: 0 });
+  B.set('state', { phase: 'ready', game: pick, round: Date.now().toString(36), target: tg, reveal: rv, dur: isT(pick) ? tg + 4 : GAMES[pick].dur, startAt: 0 });
 });
 // 초 맞히기 목표를 고친 뒤 시작을 누르면 그 값으로 반영
 $('start').addEventListener('click', () => {
   if (S.phase !== 'ready') return;
   const patch = { phase: 'play', startAt: now() + 3500 };   // 3.5초 뒤 동시 출발(폰마다 3·2·1)
-  if (isT(S.game)) { const tg = Math.min(60, Math.max(4, Math.round(+$('target').value || 10))); patch.target = tg; patch.dur = tg + 4; }
+  if (isT(S.game)) { const tg = Math.min(60, Math.max(4, Math.round(+$('target').value || 10))); patch.target = tg; patch.dur = tg + 4; patch.reveal = rv; }
   B.update('state', patch);
 });
 $('reveal').addEventListener('click', () => { if (S.round) B.update('state', { phase: 'result' }); });
@@ -96,16 +102,19 @@ $('toWelcome').addEventListener('click', () => B.set('state', { phase: 'welcome'
 // 두 번 눌러야 실행되는 위험 버튼
 const arm = (id, fn) => { const b = $(id), label = b.textContent; b.addEventListener('click', () => { if (b.classList.contains('armed')) { fn(); b.classList.remove('armed'); b.textContent = label; } else { b.classList.add('armed'); b.textContent = '한 번 더 누르면 실행'; setTimeout(() => { b.classList.remove('armed'); b.textContent = label; }, 3000); } }); };
 arm('clrScores', () => B.set('scores', null));
+arm('clrWin', () => B.set('winners', null));
 arm('clrPlayers', () => { B.set('players', null); B.set('scores', null); });
 
 const base = new URL('.', location.href).href, q = '?room=' + ROOM;
 $('links').innerHTML = [['참가자(QR 주소)', 'index.html'], ['큰 화면', 'screen.html']].map(([l, f]) => `${l}<a href="${esc(base + f + q)}" target="_blank" rel="noopener">${esc(base + f + q)}</a>`).join('');
 
 B.on('players', v => { players = v || {}; paint(); });
+B.on('winners', v => { winners = v || {}; paint(); });
 B.on('state', v => {
   S = v || { phase: 'lobby' };
   if (S.round !== curRound) { curRound = S.round; if (unsub) unsub(); scores = {}; if (S.round) unsub = B.on('scores/' + S.round, sc => { scores = sc || {}; paint(); }); }
   if (S.game) pick = S.game;
+  if (S.reveal != null) rv = +S.reveal;   // 사회자 폰을 새로고침해도 공개 시간 유지
   paint();
 });
 
@@ -117,9 +126,18 @@ function paint() {
   $('phase').textContent = label;
   document.querySelectorAll('#games button').forEach(b => b.classList.toggle('sel', S.game && S.phase !== 'lobby' && S.phase !== 'welcome' && b.dataset.k === S.game));
   document.querySelectorAll('#secs button').forEach(b => b.classList.toggle('sel', b.dataset.s === String($('target').value)));
-  $('secs').style.display = isT(pick) ? 'flex' : 'none';
+  document.querySelectorAll('#rvs button').forEach(b => b.classList.toggle('sel', +b.dataset.r === rv));
+  $('secs').style.display = $('rvs').style.display = isT(pick) ? 'flex' : 'none';
   $('start').disabled = S.phase !== 'ready';
-  $('reveal').disabled = !(S.phase === 'play' || S.phase === 'result');
+  $('reveal').disabled = isD(S.game) || !(S.phase === 'play' || S.phase === 'result');
+  // 핀볼 추첨 중에는 순위 대신 지금까지의 당첨자 목록
+  if (isD(S.game) && S.phase !== 'lobby' && S.phase !== 'welcome') {
+    $('top5h').textContent = '당첨자 (다음 추첨에서 제외)';
+    const w = Object.values(winners).sort((a, b) => a.ts - b.ts);
+    $('top5').innerHTML = w.length ? w.map((r, i) => `<div><span>${i + 1}</span><span>${esc(r.n)}</span></div>`).join('') : '<div><span style="color:var(--dim)">아직 당첨자 없음</span></div>';
+    return;
+  }
+  $('top5h').textContent = '실시간 상위 5명';
   const rk = ranking(scores, S.game).slice(0, 5);
   $('top5').innerHTML = rk.length ? rk.map((r, i) => `<div><span>${i + 1}</span><span>${esc(r.n)}</span><span>${isT(S.game) ? fmtSec(r.t) + '초' : esc(r.s)}</span></div>`).join('') : '<div><span style="color:var(--dim)">아직 기록 없음</span></div>';
 }

@@ -55,14 +55,26 @@ const GAMES = {
   shake: { name: '흔들기',     dur: 10, hint: '폰을 꽉 쥐고 마구 흔드세요. 떨어뜨리지 않게!' },
   rub:   { name: '문지르기왕', dur: 10, hint: '화면을 최대한 많이 문지르세요. 여러 손가락 OK.' },
   mole:  { name: '두더지잡기', dur: 20, hint: '두더지를 잡으세요. 10초 뒤부터 엄청 빨라지고, 헛손질하면 0.5초 정지!' },
-  timer: { name: '초 맞히기',  dur: 0,  timed: true, reveal: 3, hint: '시계는 3초까지만 보입니다. 목표 초가 됐다고 생각할 때 딱 한 번 터치!' },
-  blind: { name: '블라인드 초 세기', dur: 0, timed: true, reveal: 0, hint: '시계가 처음부터 안 보입니다. 속으로 세다가 목표 초에 딱 한 번 터치!' }
+  timer: { name: '초 맞히기',  dur: 0,  timed: true, hint: '' },
+  draw:  { name: '핀볼 경품추첨', dur: 600, draw: true, hint: '입장한 모든 분의 이름 공이 떨어집니다. 맨 먼저 바닥에 닿는 공이 당첨! 큰 화면을 보세요.' }
 };
 
-// 초 맞히기 계열(시계 공개 3초 / 블라인드 0초)인지
+// 초 맞히기인지 / 핀볼 추첨인지
 const isT = g => !!(GAMES[g] && GAMES[g].timed);
+const isD = g => !!(GAMES[g] && GAMES[g].draw);
+// 시계를 몇 초까지 보여줄지(사회자가 0~3초 선택, 0 = 블라인드). 값이 없던 예전 라운드는 3초
+const revealOf = st => (st && st.reveal != null) ? +st.reveal : 3;
+// 게임 이름 뒤에 붙는 설명(초 맞히기: 목표 초 + 블라인드 여부)
+const tLabel = st => isT(st && st.game) ? ` · 목표 ${st.target}초${revealOf(st) ? '' : ' · 블라인드'}` : '';
+// 안내문: 초 맞히기는 공개 시간에 따라 문구가 달라진다
+const hintOf = st => {
+  const g = GAMES[st && st.game]; if (!g) return '';
+  if (!isT(st.game)) return g.hint;
+  const rv = revealOf(st);
+  return rv ? `시계는 ${rv}초까지만 보입니다. 목표 초라고 생각될 때 딱 한 번 터치!` : '시계가 처음부터 안 보입니다. 속으로 세다가 목표 초에 딱 한 번 터치!';
+};
 
-// 순위: 일반 게임은 점수 내림차순, 초 맞히기 계열은 오차(ms) 오름차순
+// 순위: 일반 게임은 점수 내림차순, 초 맞히기는 오차(ms) 오름차순
 function ranking(scores, game) {
   const a = Object.entries(scores || {}).map(([pid, v]) => ({ pid, ...v }));
   if (isT(game)) return a.filter(x => typeof x.e === 'number').sort((x, y) => x.e - y.e);
